@@ -1,187 +1,179 @@
 # 🎤 AI Interview Coach PRO
 
-An AI-powered interview preparation platform built with **Python**, **Streamlit**, and **Groq AI** that helps users practice technical and HR interviews with real-time AI feedback, resume analysis, coding challenges, voice interviews, emotion detection, and detailed performance analytics.
+An AI-powered interview preparation platform built with **Python, Streamlit, and Groq AI**. It helps candidates prepare for technical and HR interviews through AI-generated questions, resume analysis, coding challenges, voice-based practice, webcam emotion analysis, and performance reports.
 
----
+## 🚀 Live Demo
+
+[Try AI Interview Coach PRO](https://ai-interview-coach-l03q.onrender.com/)
 
 ## ✨ Features
 
 ### 📄 AI Resume Analyzer
-- ATS-style resume analysis
-- Resume score
-- Strengths & weaknesses
+- ATS-style resume analysis and scoring
+- Identification of strengths and weaknesses
 - Missing skills detection
-- Suitable job role recommendations
+- Suggested job roles based on resume content
 
 ### 🎤 AI Interview Simulator
 - HR Interview
 - Data Analyst Interview
 - Python Developer Interview
 - AI/ML Engineer Interview
-- Dynamic AI-generated questions
-- Instant AI evaluation
-- Question-wise scoring
-- Detailed feedback
+- Dynamic AI-generated interview questions
+- Instant answer evaluation
+- Question-wise scores and detailed feedback
+- Final interview evaluation
 
 ### 🎙️ Voice Interview
 - Speech-to-text recognition
 - AI evaluation of spoken answers
-- Communication analysis
-- Voice interview practice
+- Communication feedback
+- Voice-based interview practice
 
 ### 💻 Coding Interview
-- Python coding questions
-- SQL coding questions
+- Python and SQL coding questions
 - Multiple difficulty levels
-- AI code evaluation
+- AI-powered code evaluation
 - Coding performance tracking
 
 ### 📹 Webcam Emotion Analysis
-- Real-time emotion detection
-- Confidence estimation
-- Interview behavior analysis
-- Live webcam feedback
+- Real-time facial emotion analysis
+- Emotion-based confidence indicators
+- Interview behaviour insights
 
-### 📈 Reports Dashboard
-- Overall interview score
-- Interactive charts
-- Performance analytics
-- Candidate readiness gauge
-- AI recommendations
+### 📊 Reports Dashboard
+- Overall interview performance
+- Interactive charts and analytics
+- Candidate readiness score
+- AI-generated recommendations
 - PDF interview report generation
 
----
+## 🛠️ Tech Stack
 
-# 🛠️ Tech Stack
+| Category | Technologies |
+|---|---|
+| Frontend | Streamlit |
+| Programming Language | Python |
+| AI Integration | Groq API |
+| AI Model | `openai/gpt-oss-120b` |
+| Data Processing | Pandas, NumPy |
+| Visualization | Plotly |
+| Resume Processing | PyPDF |
+| PDF Generation | ReportLab |
+| Speech Recognition | SpeechRecognition |
+| Text-to-Speech | gTTS |
+| Computer Vision | OpenCV, DeepFace |
+| Webcam Streaming | Streamlit WebRTC, PyAV |
+| Machine Learning Support | TensorFlow, Keras |
 
-### Frontend
-- Streamlit
+## ⚙️ Installation and Setup
 
-### Backend
-- Python
-
-### AI
-- Groq API
-- Llama 3.3 70B
-
-### Libraries
-- Pandas
-- Plotly
-- OpenCV
-- DeepFace
-- SpeechRecognition
-- PyPDF
-- ReportLab
-- NumPy
-
----
-
-# 🚀 Installation
-
-### Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/pawandasari126-debug/ai-interview-coach.git
 ```
 
-### Go to the project folder
+### 2. Navigate to the project directory
 
 ```bash
-cd ai-interview-coach
+cd ai-interview-simulator
 ```
 
-### Install dependencies
+### 3. Create a virtual environment
 
 ```bash
-pip install -r requirements.txt
+py -3.11 -m venv .venv
 ```
 
-### Create a secrets file
+Activate it in Windows PowerShell:
 
-Create the following file:
-
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
+
+### 4. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 5. Configure your Groq API key
+
+Create a file named:
+
+```text
 .streamlit/secrets.toml
 ```
 
-Add your Groq API Key:
+Add your API key:
 
 ```toml
-GROQ_API_KEY="YOUR_GROQ_API_KEY"
+GROQ_API_KEY = "YOUR_GROQ_API_KEY"
 ```
 
-### Run the application
+Get your API key from [Groq Console](https://console.groq.com/).
+
+**Important:** Never upload your `secrets.toml` file or expose your API key publicly.
+
+### 6. Run the application
 
 ```bash
-streamlit run app.py
 python -m streamlit run app.py
 ```
 
----
+The application will open in your browser.
 
-# 📂 Project Structure
+## 📁 Project Structure
 
-```
-AI Interview Coach PRO
+```text
+ai-interview-simulator/
+│
+├── .streamlit/
+│   ├── .gitignore
+│   └── .python-version
 │
 ├── app.py
+├── camtest.py
 ├── requirements.txt
 ├── README.md
-├── .streamlit/
-│   └── secrets.toml (not included)
-└── assets/
+├── LICENSE
+├── runtime.txt
+│
+└── .gitignore
 ```
 
----
+The `.venv/`, API secrets, generated caches, and temporary files are excluded from version control.
 
-# 📊 Modules
+## 🔄 Application Workflow
 
-- 🏠 Home Dashboard
-- 📄 Resume Analyzer
-- 🎤 AI Interview
-- 🎙️ Voice Interview
-- 💻 Coding Interview
-- 📹 Webcam Analysis
-- 📈 Reports Dashboard
+1. Upload your resume for AI-powered analysis.
+2. Select an interview category.
+3. Answer dynamically generated interview questions.
+4. Practice speaking through voice interviews.
+5. Solve Python and SQL coding challenges.
+6. Use webcam-based emotion analysis.
+7. Review your performance and download your interview report.
 
----
+## 🔮 Future Improvements
 
-# 🔮 Future Improvements
+- User authentication
+- Cloud database integration
+- AI avatar interviewer
+- Multi-language interview support
+- Company-specific interview questions
+- Live coding environment
+- Resume templates
+- Leaderboards and achievements
 
-- User Authentication
-- Cloud Database Integration
-- AI Avatar Interviewer
-- Multi-language Support
-- Interview History
-- Company-specific Interview Sets
-- Live Coding Compiler
-- Resume Templates
-- Leaderboard & Achievements
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome!
-
-If you'd like to improve this project, feel free to fork the repository and submit a pull request.
-
----
-
-# 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-# 👨‍💻 Author
+## 👨‍💻 Author
 
 **Pawan Dasari**
 
-- GitHub: https://github.com/pawandasari126-debug
+- GitHub: [pawandasari126-debug](https://github.com/pawandasari126-debug)
+- Project Repository: [AI Interview Coach PRO](https://github.com/pawandasari126-debug/ai-interview-coach)
 
 ---
 
-## ⭐ If you found this project useful
-
-Please consider giving the repository a ⭐ on GitHub!
+*Built as a practical AI-powered project to make interview preparation more interactive, accessible, and effective.*

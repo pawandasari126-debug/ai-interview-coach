@@ -1,0 +1,24 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# API keys and secrets
+.streamlit/secrets.toml
+.env
+.env.*
+
+# Model caches
+.deepface/
+.keras/
+
+# Generated audio
+question.mp3
+
+# Generated reports
+Interview_Report.pdf

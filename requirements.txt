@@ -1,4 +1,4 @@
-streamlit
+﻿streamlit
 streamlit-extras
 streamlit-webrtc
 groq
@@ -8,8 +8,10 @@ plotly
 pypdf
 reportlab
 SpeechRecognition
-opencv-python-headless
 tensorflow==2.16.1
 tf-keras==2.16.0
 deepface==0.0.95
-edge-tts
+gTTS
+av
+opencv-python
+PyAudio==0.2.14; platform_system == "Windows"

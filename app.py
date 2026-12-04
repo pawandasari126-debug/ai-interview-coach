@@ -23,8 +23,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 from streamlit_extras.let_it_rain import rain
 import random
-import edge_tts
-import asyncio
+from gtts import gTTS
+import io
 import os
 
 # =====================================================
@@ -282,23 +282,21 @@ for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-async def generate_voice(text):
-
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice="en-US-GuyNeural"
-    )
-
-    await communicate.save("question.mp3")
-
 
 def speak(text):
+    try:
+        audio = io.BytesIO()
 
-    asyncio.run(generate_voice(text))
+        tts = gTTS(text=text, lang="en", slow=False)
+        tts.write_to_fp(audio)
 
-    audio_file = open("question.mp3", "rb")
+        audio.seek(0)
 
-    st.audio(audio_file.read(), format="audio/mp3")
+        st.audio(audio, format="audio/mp3")
+
+    except Exception as e:
+        st.warning("Voice playback is temporarily unavailable.")
+
 
 # =====================================================
 # PDF FUNCTION
@@ -481,7 +479,7 @@ if page == "🏠 Home":
                 <p style="color:#94a3b8;">{card[1]}</p>
             </div>
             """, unsafe_allow_html=True)
-            
+
         completed = len(st.session_state.history)
 
     progress = completed / TOTAL_QUESTIONS
@@ -950,7 +948,7 @@ if page == "🎤 Interview Round":
         )
 
         if st.button("🔍 Analyze Resume"):
-    
+
             prompt = f"""
             Analyze this resume professionally.
 
@@ -971,7 +969,7 @@ if page == "🎤 Interview Round":
             with st.spinner("🤖 AI is thinking..."):
 
                 response = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=[
                         {
                             "role": "user",
@@ -979,7 +977,7 @@ if page == "🎤 Interview Round":
                         }
                     ]
                 )
-            
+
 
             st.subheader("📄 AI Resume Analysis")
 
@@ -996,7 +994,7 @@ if page == "🎤 Interview Round":
 
             response = (
                 client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=[
                         {
                             "role": "user",
@@ -1061,7 +1059,7 @@ if page == "🎤 Interview Round":
         """, unsafe_allow_html=True)
 
         if len(st.session_state.scores) > 0:
-    
+
                 avg_score = (
                     sum(st.session_state.scores)
                     / len(st.session_state.scores)
@@ -1083,18 +1081,16 @@ if page == "🎤 Interview Round":
 
         if not st.session_state.feedback_generated:
 
-                st.button(
-                    "🚀 Submit Answer",
-                    use_container_width=True
-                )
+            if st.button(
+                "🚀 Submit Answer",
+                use_container_width=True
+            ):
 
                 if answer.strip() == "":
-
-                    st.warning(
-                        "Please enter answer."
-                    )
+                    st.warning("Please enter an answer.")
 
                 else:
+
 
                     eval_prompt = f"""
                     IMPORTANT:
@@ -1139,7 +1135,7 @@ if page == "🎤 Interview Round":
 
                     response = (
                         client.chat.completions.create(
-                            model="llama-3.3-70b-versatile",
+                            model="openai/gpt-oss-120b",
                             messages=[
                                 {
                                     "role": "user",
@@ -1206,7 +1202,7 @@ if page == "🎤 Interview Round":
 
                     next_response = (
                         client.chat.completions.create(
-                            model="llama-3.3-70b-versatile",
+                            model="openai/gpt-oss-120b",
                             messages=[
                                 {
                                     "role": "user",
@@ -1226,7 +1222,6 @@ if page == "🎤 Interview Round":
                     st.session_state.next_question = (
                         next_question
                     )
-                    speak(st.session_state.question)
 
                     st.session_state.feedback_generated = True
 
@@ -1258,7 +1253,7 @@ if page == "🎤 Interview Round":
 
             <h1>⭐ {score}/10</h1>
 
-            <h3>Overall Interview Score</h3>
+            <h3>Question Score</h3>
 
             </div>
             """, unsafe_allow_html=True)
@@ -1292,13 +1287,13 @@ if page == "🎤 Interview Round":
 
                     st.rerun()
 
-                
+
 
 # =====================================================
 # FINAL INTERVIEW REPORT
 # =====================================================
     if st.session_state.interview_complete:
-                
+
         st.header("🏆 Final Interview Evaluation")
 
         avg_score = (
@@ -1311,40 +1306,48 @@ if page == "🎤 Interview Round":
             f"{avg_score:.1f}/10"
         )
 
+                # Create a compact summary from the complete interview history
+        interview_summary = []
+
+        for i, item in enumerate(st.session_state.history, start=1):
+            interview_summary.append({
+                "question": item["question"],
+                "answer": str(item["answer"])[:1200],
+                "feedback": str(item["feedback"])[:500],
+                "score": item["score"]
+            })
+
         prompt = f"""
         You are a senior HR interviewer.
 
-        Based on these interview responses:
+        Evaluate the candidate using this interview summary:
 
-        {st.session_state.history}
+        {interview_summary}
 
-        Give:
+        Provide a professional final evaluation with these six sections:
 
         1. Overall Strengths
-
         2. Weaknesses
-
         3. Communication Skills
-
         4. Technical Readiness
-
         5. Hiring Recommendation
-
         6. Final Interview Verdict
 
-        Keep it professional.
+        Be specific and base your evaluation on the candidate's answers and scores.
+        Keep the report concise but useful.
         """
 
         with st.spinner("🤖 AI is thinking..."):
 
             response = client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model="openai/gpt-oss-120b",
                 messages=[
                     {
                         "role": "user",
-                            "content": prompt
+                        "content": prompt
                     }
-                ]
+                ],
+                max_tokens=1000
             )
 
         st.subheader("📋 AI Final Feedback")
@@ -1425,7 +1428,7 @@ elif page == "🎙️ Voice Interview":
             with st.spinner("🤖 AI is thinking..."):
 
                 response = client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=[
                         {
                             "role": "user",
@@ -1433,7 +1436,7 @@ elif page == "🎙️ Voice Interview":
                         }
                     ]
                 )
-            
+
 
             question = response.choices[0].message.content
 
@@ -1466,7 +1469,9 @@ elif page == "🎙️ Voice Interview":
 
                 try:
 
-                    with sr.Microphone() as source:
+                    with sr.Microphone(device_index=2) as source:
+
+                        recognizer.adjust_for_ambient_noise(source, duration=0.5)
 
                         st.warning(
                             "Listening... Speak now"
@@ -1534,7 +1539,7 @@ elif page == "🎙️ Voice Interview":
                     with st.spinner("🤖 AI is thinking..."):
 
                         response = client.chat.completions.create(
-                            model="llama-3.3-70b-versatile",
+                            model="openai/gpt-oss-120b",
                             messages=[
                                 {
                                     "role": "user",
@@ -1542,7 +1547,7 @@ elif page == "🎙️ Voice Interview":
                                 }
                             ]
                         )
-                    
+
 
                     feedback = (
                         response.choices[0]
@@ -1604,7 +1609,7 @@ elif page == "🎙️ Voice Interview":
 
                     next_response = (
                         client.chat.completions.create(
-                            model="llama-3.3-70b-versatile",
+                            model="openai/gpt-oss-120b",
                             messages=[
                                 {
                                     "role": "user",
@@ -1761,7 +1766,7 @@ elif page == "🎙️ Voice Interview":
 # WEBCAM ANALYSIS
 # =====================================================
 elif page == "📹 Webcam Analysis":
-    
+
     if "current_emotion" not in st.session_state:
         st.session_state.current_emotion = "neutral"
 
@@ -1840,7 +1845,7 @@ elif page == "📹 Webcam Analysis":
             FRAME_WINDOW.image(
                 cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             )
-            
+
 
             emotion_box.success(f"Detected Emotion: {emotion}")
 
@@ -1877,7 +1882,7 @@ elif page == "📹 Webcam Analysis":
             Suggestion: Show more enthusiasm
             """)
         cap.release()
-                
+
 # =====================================================
 # CODING ROUND
 # =====================================================
@@ -1919,7 +1924,7 @@ elif page == "💻 Coding Round":
 
             response = (
                 client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
                     messages=[
                         {
                             "role": "user",
@@ -1954,7 +1959,7 @@ elif page == "💻 Coding Round":
         )
 
         if len(st.session_state.scores) > 0:
-    
+
                 avg_score = (
                     sum(st.session_state.scores)
                     / len(st.session_state.scores)
@@ -2018,7 +2023,7 @@ elif page == "💻 Coding Round":
 
                 response = (
                     client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model="openai/gpt-oss-120b",
                         messages=[
                             {
                                 "role": "user",
@@ -2077,7 +2082,7 @@ elif page == "💻 Coding Round":
 
                 next_response = (
                     client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model="openai/gpt-oss-120b",
                         messages=[
                             {
                                 "role": "user",
