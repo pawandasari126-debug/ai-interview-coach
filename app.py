@@ -195,15 +195,16 @@ with st.sidebar:
     st.markdown("### 📂 Navigation")
 
     page = st.radio(
-        "",
-        [
-            "🏠 Home",
-            "🎤 Interview Round",
-            "🎙️ Voice Interview",
-            "📹 Webcam Analysis",
-            "💻 Coding Round",
-            "📈 Reports"
-        ]
+    "Choose a page",
+    [
+        "🏠 Home",
+        "🎤 Interview Round",
+        "🎙️ Voice Interview",
+        "📹 Webcam Analysis",
+        "💻 Coding Round",
+        "📈 Reports"
+    ],
+    label_visibility="collapsed"
     )
 
     st.markdown(
