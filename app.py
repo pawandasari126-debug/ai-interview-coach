@@ -14,7 +14,7 @@ from reportlab.lib.pagesizes import letter
 import numpy as np
 import cv2
 from deepface import DeepFace
-from streamlit_webrtc import webrtc_streamer, VideoTransformerBase
+from streamlit_webrtc import webrtc_streamer
 import av
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -26,6 +26,133 @@ import random
 from gtts import gTTS
 import io
 import os
+import threading
+import queue
+import time
+from collections import deque
+
+
+
+# =====================================================
+# WEBCAM BACKGROUND EMOTION ANALYZER
+# =====================================================
+
+class WebcamAnalyzer:
+
+    def __init__(self, interval=3.0):
+        self.frame_queue = queue.Queue(maxsize=1)
+        self.lock = threading.Lock()
+        self.stop_event = threading.Event()
+
+        self.interval = interval
+        self.emotion = "Waiting for face..."
+        self.score = None
+        self.error = None
+        self.stage = "Waiting for frames"
+        self.emotion_scores = {}
+        self.history = deque(maxlen=5)
+
+        self.worker = threading.Thread(
+            target=self._run,
+            daemon=True
+        )
+        self.worker.start()
+
+    def submit(self, frame):
+
+        try:
+            self.frame_queue.put_nowait(frame.copy())
+
+        except queue.Full:
+
+            try:
+                self.frame_queue.get_nowait()
+            except queue.Empty:
+                pass
+
+            try:
+                self.frame_queue.put_nowait(frame.copy())
+            except queue.Full:
+                pass
+
+    def _run(self):
+
+        print("WEBCAM WORKER STARTED", flush=True)
+
+        while not self.stop_event.is_set():
+
+            try:
+                frame = self.frame_queue.get(timeout=1)
+                with self.lock:
+                    self.stage = "Frame received"
+                print("FRAME RECEIVED:", frame.shape, flush=True)
+
+            except queue.Empty:
+                continue
+
+            started = time.monotonic()
+
+            try:
+                small_frame = cv2.resize(frame, (240, 180))
+
+                print("STARTING DEEPFACE ANALYSIS", flush=True)
+
+                with self.lock:
+                    self.stage = "Running RetinaFace analysis"
+
+                result = DeepFace.analyze(
+                    small_frame,
+                    actions=["emotion"],
+                    enforce_detection=False,
+                    detector_backend="opencv",
+                    silent=True
+                )
+
+                with self.lock:
+                    self.stage = "Analysis completed"
+
+                print("DEEPFACE ANALYSIS COMPLETED", flush=True)
+
+                data = result[0]
+                detected = data["dominant_emotion"]
+                score = data.get("emotion", {}).get(detected)
+                emotion_scores = data.get("emotion", {})
+
+                with self.lock:
+                    self.history.append(detected)
+
+                    self.emotion = max(
+                        set(self.history),
+                        key=self.history.count
+                    )
+
+                    self.score = score
+                    self.emotion_scores = emotion_scores
+                    self.error = None
+
+            except Exception as e:
+
+                print("DEEPFACE ERROR:", str(e), flush=True)
+
+                with self.lock:
+                    self.error = str(e)
+
+            elapsed = time.monotonic() - started
+            remaining = max(0, self.interval - elapsed)
+
+            self.stop_event.wait(remaining)
+
+    def get_status(self):
+
+        with self.lock:
+            return {
+                "emotion": self.emotion,
+                "score": self.score,
+                "emotion_scores": self.emotion_scores,
+                "error": self.error,
+                "stage": self.stage
+            }
+
 
 # =====================================================
 # PAGE CONFIG
@@ -1466,27 +1593,27 @@ elif page == "🎙️ Voice Interview":
         # ======================================
         if not st.session_state.voice_feedback_generated:
 
-            if st.button("🎙️ Start Recording"):
+            st.subheader("🎙️ Record Your Answer")
+
+            audio_value = st.audio_input(
+                "Click to record your answer",
+                sample_rate=16000
+            )
+
+            if audio_value is not None:
 
                 try:
 
-                    with sr.Microphone(device_index=2) as source:
+                    # Convert browser-recorded audio into SpeechRecognition format
+                    with sr.AudioFile(
+                        io.BytesIO(audio_value.getvalue())
+                    ) as source:
 
-                        recognizer.adjust_for_ambient_noise(source, duration=0.5)
+                        audio = recognizer.record(source)
 
-                        st.warning(
-                            "Listening... Speak now"
-                        )
+                    st.success("Voice recorded successfully!")
 
-                        audio = recognizer.listen(
-                            source,
-                            timeout=20
-                        )
-
-                        st.success(
-                            "Voice recorded"
-                        )
-
+                    # Transcribe recorded audio
                     text = recognizer.recognize_google(audio)
 
                     st.subheader("📝 Transcribed Answer")
@@ -1763,126 +1890,100 @@ elif page == "🎙️ Voice Interview":
 
             st.rerun()
 
+
+
+
 # =====================================================
 # WEBCAM ANALYSIS
 # =====================================================
 elif page == "📹 Webcam Analysis":
 
-    if "current_emotion" not in st.session_state:
-        st.session_state.current_emotion = "neutral"
-
     st.header("📹 AI Webcam Analysis")
 
-    start = st.button("Start Webcam")
+    st.info(
+        "Start your camera to receive experimental facial "
+        "expression analysis."
+    )
 
-    FRAME_WINDOW = st.image([])
+    if "webcam_analyzer" not in st.session_state:
+        st.session_state.webcam_analyzer = WebcamAnalyzer()
 
-    emotion_box = st.empty()
-    analysis_box = st.empty()
+    analyzer = st.session_state.webcam_analyzer
+    st.write("Analyzer worker alive:", analyzer.worker.is_alive())
+    st.write("Frames waiting in queue:", analyzer.frame_queue.qsize())
 
-    if start:
+    def video_frame_callback(frame):
+        image = frame.to_ndarray(format="bgr24")
 
-        cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+        print("CALLBACK RUNNING:", image.shape, flush=True)
 
-        while True:
+        analyzer.submit(image)
+        return frame
 
-            ret, frame = cap.read()
+    ctx = webrtc_streamer(
+        key="webcam-emotion-analysis",
+        video_frame_callback=video_frame_callback,
+        rtc_configuration={
+            "iceServers": [
+                {"urls": ["stun:stun.l.google.com:19302"]}
+            ]
+        },
+        media_stream_constraints={
+            "video": {
+                "width": {"ideal": 640},
+                "height": {"ideal": 480},
+                "frameRate": {"ideal": 20, "max": 24}
+            },
+            "audio": False
+        },
+        async_processing=True
+    )
 
-            if not ret:
-                st.error("Camera not found")
-                break
+    st.write("WebRTC playing:", ctx.state.playing)
+    st.write("WebRTC state:", ctx.state)
 
-            try:
+    
+    @st.fragment(run_every="2s")
+    def display_emotion():
 
-                small_frame = cv2.resize(frame, (320, 240))
+        status = analyzer.get_status()
+        st.write("Analyzer stage:", status["stage"])
 
-                result = DeepFace.analyze(
-                    small_frame,
-                    actions=["emotion"],
-                    enforce_detection=False,
-                    detector_backend="opencv",
-                    silent=True
-                )
+        st.subheader("Facial Expression Analysis")
 
-                emotion = result[0]["dominant_emotion"]
+        if status["error"]:
+            st.warning("Analysis error: " + status["error"])
 
-                st.session_state.current_emotion = emotion
-
-                confidence_map = {
-                    "happy": "8/10",
-                    "neutral": "7/10",
-                    "surprise": "6/10",
-                    "fear": "4/10",
-                    "sad": "4/10",
-                    "angry": "3/10",
-                    "disgust": "3/10"
-                }
-
-                confidence = confidence_map.get(emotion, "5/10")
-
-                cv2.putText(
-                    frame,
-                    f"Emotion: {emotion}",
-                    (20,40),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    1,
-                    (0,255,0),
-                    2
-                )
-
-                cv2.putText(
-                    frame,
-                    f"Confidence: {confidence}",
-                    (20,80),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    1,
-                    (255,0,0),
-                    2
-                )
-
-            except:
-                pass
-
-            FRAME_WINDOW.image(
-                cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        else:
+            st.metric(
+                "Detected Expression",
+                status["emotion"].capitalize()
             )
 
+            if status["emotion_scores"]:
+                st.subheader("Expression Breakdown")
 
-            emotion_box.success(f"Detected Emotion: {emotion}")
+                sorted_emotions = sorted(
+                    status["emotion_scores"].items(),
+                    key=lambda item: item[1],
+                    reverse=True
+                )
 
-            if emotion == "happy":
-                analysis_box.info("""
-            Confidence Level: 8/10
+                for emotion, score in sorted_emotions[:3]:
+                    st.write(
+                        f"**{emotion.capitalize()}** — {score:.1f}%"
+                    )
+                    st.progress(float(score) / 100)
 
-            Communication: Positive and engaging
+        st.caption(
+            "Experimental facial-expression estimates are not "
+            "a reliable measurement of confidence, emotions, "
+            "or interview performance."
+        )
 
-            Interview Impression: Strong
+    display_emotion()
 
-            Suggestion: Maintain professionalism
-            """)
 
-            elif emotion == "fear":
-                analysis_box.warning("""
-            Confidence Level: 4/10
-
-            Communication: Nervous
-
-            Interview Impression: Lacks confidence
-
-            Suggestion: Relax and maintain eye contact
-            """)
-
-            elif emotion == "neutral":
-                analysis_box.info("""
-            Confidence Level: 7/10
-
-            Communication: Professional
-
-            Interview Impression: Balanced
-
-            Suggestion: Show more enthusiasm
-            """)
-        cap.release()
 
 # =====================================================
 # CODING ROUND
