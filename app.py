@@ -1924,10 +1924,30 @@ elif page == "📹 Webcam Analysis":
         key="webcam-emotion-analysis",
         video_frame_callback=video_frame_callback,
         rtc_configuration={
-            "iceServers": [
-                {"urls": ["stun:stun.l.google.com:19302"]}
-            ]
+        "iceServers": [
+        {"urls": "stun:stun.relay.metered.ca:80"},
+        {
+            "urls": "turn:in.relay.metered.ca:80",
+            "username": os.environ.get("METERED_TURN_USERNAME"),
+            "credential": os.environ.get("METERED_TURN_CREDENTIAL")
         },
+        {
+            "urls": "turn:in.relay.metered.ca:80?transport=tcp",
+            "username": os.environ.get("METERED_TURN_USERNAME"),
+            "credential": os.environ.get("METERED_TURN_CREDENTIAL")
+        },
+        {
+            "urls": "turn:in.relay.metered.ca:443",
+            "username": os.environ.get("METERED_TURN_USERNAME"),
+            "credential": os.environ.get("METERED_TURN_CREDENTIAL")
+        },
+        {
+            "urls": "turns:in.relay.metered.ca:443?transport=tcp",
+            "username": os.environ.get("METERED_TURN_USERNAME"),
+            "credential": os.environ.get("METERED_TURN_CREDENTIAL")
+        }
+    ]
+},
         media_stream_constraints={
             "video": {
                 "width": {"ideal": 640},
