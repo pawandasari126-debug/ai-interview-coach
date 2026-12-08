@@ -380,6 +380,9 @@ defaults = {
     "history": [],
     "interview_complete": False,
     "feedback_generated": False,
+    "interview_start_score_index": 0,
+    "interview_start_history_index": 0,
+    "interview_restart_count": 0,
 
     # Voice
     "voice_started": False,
@@ -390,6 +393,9 @@ defaults = {
     "voice_feedback_generated": False,
     "voice_next_question": "",
     "voice_complete": False,
+    "voice_start_score_index": 0,
+    "voice_start_history_index": 0,
+    "voice_restart_count": 0,
 
     # Coding
     "coding_question": "",
@@ -399,6 +405,9 @@ defaults = {
     "coding_feedback_generated": False,
     "coding_complete": False,
     "next_coding_question": "",
+    "coding_start_score_index": 0,
+    "coding_start_history_index": 0,
+    "coding_restart_count": 0,
 
     # Webcam
     "current_emotion": "neutral",
@@ -1120,6 +1129,14 @@ if page == "🎤 Interview Round":
 
         if st.button("🚀 Start Interview"):
 
+            st.session_state.interview_start_score_index = len(
+                st.session_state.scores
+            )
+
+            st.session_state.interview_start_history_index = len(
+                st.session_state.history
+            )
+
             response = (
                 client.chat.completions.create(
                     model="openai/gpt-oss-120b",
@@ -1204,7 +1221,7 @@ if page == "🎤 Interview Round":
             "",
             placeholder="Type your interview answer here...",
             height=220,
-            key=f"answer_{st.session_state.question_number}"
+            key=f"answer_{st.session_state.interview_restart_count}_{st.session_state.question_number}"
         )
 
         if not st.session_state.feedback_generated:
@@ -1488,6 +1505,35 @@ if page == "🎤 Interview Round":
 
         st.info("📈 View the complete analytics in the Reports Dashboard from the sidebar.")
 
+    # =================================================
+    # RESTART CURRENT TEXT INTERVIEW
+    # =================================================
+    if st.button("🔄 Restart Current Interview"):
+
+        # Remove only unfinished interview records
+        if st.session_state.started and not st.session_state.interview_complete:
+
+            del st.session_state.scores[
+                st.session_state.interview_start_score_index:
+            ]
+
+            del st.session_state.history[
+                st.session_state.interview_start_history_index:
+            ]
+
+        # Reset text interview state
+        st.session_state.started = False
+        st.session_state.question = ""
+        st.session_state.next_question = ""
+        st.session_state.question_number = 1
+        st.session_state.interview_complete = False
+        st.session_state.feedback_generated = False
+
+        # Generate a fresh answer box
+        st.session_state.interview_restart_count += 1
+
+        st.rerun()
+
 # =====================================================
 # VOICE INTERVIEW
 # =====================================================
@@ -1540,6 +1586,13 @@ elif page == "🎙️ Voice Interview":
     if not st.session_state.voice_started:
 
         if st.button("🚀 Start Voice Interview"):
+            st.session_state.voice_start_score_index = len(
+                st.session_state.voice_scores
+            )
+
+            st.session_state.voice_start_history_index = len(
+                st.session_state.voice_history
+            )
 
             prompt = f"""
             You are a professional interviewer.
@@ -1874,24 +1927,35 @@ elif page == "🎙️ Voice Interview":
                     item['feedback']
                 )
 
-        # ======================================
-        # RESTART
-        # ======================================
-        if st.button("🔄 Restart Voice Interview"):
+    # ==========================================
+    # RESTART CURRENT VOICE INTERVIEW
+    # ==========================================
+    if st.button("🔄 Restart Voice Interview"):
 
-            st.session_state.voice_started = False
-            st.session_state.voice_question = ""
-            st.session_state.voice_question_number = 1
-            st.session_state.voice_scores = []
-            st.session_state.voice_history = []
-            st.session_state.voice_feedback_generated = False
-            st.session_state.voice_next_question = ""
-            st.session_state.voice_complete = False
+        # Remove only unfinished interview records
+        if (
+            st.session_state.voice_started
+            and not st.session_state.voice_complete
+        ):
+            del st.session_state.voice_scores[
+                st.session_state.voice_start_score_index:
+            ]
 
-            st.rerun()
+            del st.session_state.voice_history[
+                st.session_state.voice_start_history_index:
+            ]
 
+        # Reset current interview
+        st.session_state.voice_started = False
+        st.session_state.voice_question = ""
+        st.session_state.voice_question_number = 1
+        st.session_state.voice_feedback_generated = False
+        st.session_state.voice_next_question = ""
+        st.session_state.voice_complete = False
 
+        st.session_state.voice_restart_count += 1
 
+        st.rerun()
 
 # =====================================================
 # WEBCAM ANALYSIS
@@ -2003,6 +2067,16 @@ elif page == "📹 Webcam Analysis":
 
     display_emotion()
 
+    # ==========================================
+    # RESTART WEBCAM ANALYSIS
+    # ==========================================
+    if st.button("🔄 Restart Webcam Analysis"):
+
+        st.session_state.current_emotion = "neutral"
+        st.session_state.emotion_history = []
+
+        st.rerun()
+
 
 
 # =====================================================
@@ -2032,6 +2106,13 @@ elif page == "💻 Coding Round":
     if st.session_state.coding_question == "":
 
         if st.button("🚀 Start Coding Round"):
+            st.session_state.coding_start_score_index = len(
+                st.session_state.coding_scores
+            )
+
+            st.session_state.coding_start_history_index = len(
+                st.session_state.coding_history
+            )
 
             prompt = f"""
             Generate ONE {difficulty}
@@ -2095,7 +2176,7 @@ elif page == "💻 Coding Round":
         code_answer = st.text_area(
             "Write Your Code",
             height=300,
-            key=f"coding_answer_{st.session_state.coding_question_number}"
+            key=f"coding_answer_{st.session_state.coding_restart_count}_{st.session_state.coding_question_number}"
         )
 
         if not st.session_state.coding_feedback_generated:
@@ -2309,6 +2390,35 @@ elif page == "💻 Coding Round":
         st.bar_chart(
             chart_data.set_index("Question")
         )
+    # ==========================================
+    # RESTART CURRENT CODING ROUND
+    # ==========================================
+    if st.button("🔄 Restart Coding Round"):
+
+        # Remove only unfinished attempt records
+        if (
+            st.session_state.coding_question != ""
+            and not st.session_state.coding_complete
+        ):
+            del st.session_state.coding_scores[
+                st.session_state.coding_start_score_index:
+            ]
+
+            del st.session_state.coding_history[
+                st.session_state.coding_start_history_index:
+            ]
+
+        # Reset current Coding Round
+        st.session_state.coding_question = ""
+        st.session_state.coding_question_number = 1
+        st.session_state.next_coding_question = ""
+        st.session_state.coding_feedback_generated = False
+        st.session_state.coding_complete = False
+
+        # Clear the previous answer box
+        st.session_state.coding_restart_count += 1
+
+        st.rerun()
 
 # =====================================================
 # REPORTS
@@ -2643,11 +2753,4 @@ elif page == "📈 Reports":
     • Confidence
     """)
 
-# =====================================================
-# RESTART
-# =====================================================
-if st.button("🔄 Restart"):
 
-    st.session_state.clear()
-
-    st.rerun()
