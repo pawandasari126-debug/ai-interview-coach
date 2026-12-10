@@ -1,79 +1,94 @@
 # 🎤 AI Interview Coach PRO
 
-An AI-powered interview preparation platform built with **Python, Streamlit, and Groq AI**. It helps candidates prepare for technical and HR interviews through AI-generated questions, resume analysis, coding challenges, voice-based practice, webcam emotion analysis, and performance reports.
+An AI-powered interview preparation platform built using **Python, Streamlit, and Groq AI**.
 
-## 🚀 Live Demo
+AI Interview Coach PRO helps candidates prepare for technical and HR interviews through intelligent resume analysis, AI-generated interview questions, voice-based practice, coding challenges, webcam-based facial emotion analysis, and personalized performance reports.
 
-[Try AI Interview Coach PRO](https://ai-interview-coach-l03q.onrender.com/)
+🚀 **[Live Demo](https://ai-interview-coach-l03q.onrender.com/)** | 💻 **[GitHub Repository](https://github.com/pawandasari126-debug/ai-interview-coach)**
 
-## ✨ Features
+---
+
+## ✨ Key Features
 
 ### 📄 AI Resume Analyzer
-- ATS-style resume analysis and scoring
-- Identification of strengths and weaknesses
-- Missing skills detection
-- Suggested job roles based on resume content
+- ATS-style resume analysis and scoring.
+- Identification of strengths and weaknesses.
+- Missing skills detection.
+- Suggested job roles based on resume content.
 
 ### 🎤 AI Interview Simulator
-- HR Interview
-- Data Analyst Interview
-- Python Developer Interview
-- AI/ML Engineer Interview
-- Dynamic AI-generated interview questions
-- Instant answer evaluation
-- Question-wise scores and detailed feedback
-- Final interview evaluation
+- Multiple interview categories:
+  - HR Interview
+  - Data Analyst
+  - Python Developer
+  - AI/ML Engineer
+- Dynamically generated interview questions.
+- AI-powered answer evaluation.
+- Question-wise scores and detailed feedback.
+- Final interview performance evaluation.
 
 ### 🎙️ Voice Interview
-- Speech-to-text recognition
-- AI evaluation of spoken answers
-- Communication feedback
-- Voice-based interview practice
+- Speech-to-text recognition.
+- AI evaluation of spoken answers.
+- Communication feedback.
+- Interactive voice-based interview practice.
 
-### 💻 Coding Interview
-- Python and SQL coding questions
-- Multiple difficulty levels
-- AI-powered code evaluation
-- Coding performance tracking
+### 💻 AI Coding Interview
+- Python and SQL coding challenges.
+- Multiple difficulty levels: Easy, Medium, Hard.
+- AI-powered code evaluation.
+- Coding performance tracking.
 
 ### 📹 Webcam Emotion Analysis
-- Real-time facial emotion analysis
-- Emotion-based confidence indicators
-- Interview behaviour insights
+- Real-time facial emotion analysis.
+- Emotion-based indicators.
+- Interview behaviour insights.
 
-### 📊 Reports Dashboard
-- Overall interview performance
-- Interactive charts and analytics
-- Candidate readiness score
-- AI-generated recommendations
-- PDF interview report generation
+*Note: Facial emotion analysis provides experimental visual indicators and should not be treated as a scientifically validated measurement of confidence, personality, or interview performance.*
+
+### 📊 Reports & Analytics Dashboard
+- Overall interview performance.
+- Interactive charts and analytics.
+- Candidate readiness score.
+- AI-generated recommendations.
+- PDF interview report generation.
+
+---
 
 ## 📸 Application Screenshots
 
 ### 🏠 Home Dashboard
+
 ![Home Dashboard](screenshots/home-dashboard.png)
 
 ![Home Dashboard Details](screenshots/home-dashboard-details.png)
 
 ### ✨ Platform Features
+
 ![Platform Features](screenshots/platform-features.png)
 
 ### 🎯 AI Interview Simulator
+
 ![AI Interview](screenshots/ai-interview.png)
 
 ### 📄 Resume Analyzer
+
 ![Resume Analyzer](screenshots/resume-analyzer.png)
 
 ### 🎙️ Voice Interview
+
 ![Voice Interview](screenshots/voice-interview.png)
 
 ### 📷 Webcam Analysis
+
 ![Webcam Analysis](screenshots/webcam-analysis.png)
 
-### 💻 Coding Round
+### 💻 Coding Interview
+
 ![Coding Round](screenshots/coding-round.png)
 
-### 📊 Reports Dashboard
+### 📊 Reports & Analytics
+
 ![Reports Overview](screenshots/reports-overview.png)
 
 ![Reports Charts](screenshots/reports-charts.png)
@@ -84,18 +99,16 @@ An AI-powered interview preparation platform built with **Python, Streamlit, and
 
 ---
 
-
-
-## 🛠️ Tech Stack
+## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Frontend | Streamlit |
+| Frontend & Application Framework | Streamlit |
 | Programming Language | Python |
 | AI Integration | Groq API |
 | AI Model | `openai/gpt-oss-120b` |
 | Data Processing | Pandas, NumPy |
-| Visualization | Plotly |
+| Data Visualization | Plotly |
 | Resume Processing | PyPDF |
 | PDF Generation | ReportLab |
 | Speech Recognition | SpeechRecognition |
@@ -104,7 +117,15 @@ An AI-powered interview preparation platform built with **Python, Streamlit, and
 | Webcam Streaming | Streamlit WebRTC, PyAV |
 | Machine Learning Support | TensorFlow, Keras |
 
-## ⚙️ Installation and Setup
+---
+
+## ⚙️ Installation & Setup
+
+### Prerequisites
+
+- Python 3.11
+- Git
+- Groq API key
 
 ### 1. Clone the repository
 
@@ -120,11 +141,11 @@ cd ai-interview-coach
 
 ### 3. Create a virtual environment
 
-```bash
+```powershell
 py -3.11 -m venv .venv
 ```
 
-Activate it in Windows PowerShell:
+Activate it using Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -139,11 +160,9 @@ python -m pip install -r requirements.txt
 
 ### 5. Configure your Groq API key
 
-Create a file named:
+Create the following file:
 
-```text
-.streamlit/secrets.toml
-```
+`.streamlit/secrets.toml`
 
 Add your API key:
 
@@ -151,9 +170,9 @@ Add your API key:
 GROQ_API_KEY = "YOUR_GROQ_API_KEY"
 ```
 
-Get your API key from [Groq Console](https://console.groq.com/).
+Get your API key from the [Groq Console](https://console.groq.com/).
 
-**Important:** Never upload your `secrets.toml` file or expose your API key publicly.
+**Security:** Never commit your API keys, `secrets.toml`, or other sensitive credentials to GitHub.
 
 ### 6. Run the application
 
@@ -161,16 +180,45 @@ Get your API key from [Groq Console](https://console.groq.com/).
 python -m streamlit run app.py
 ```
 
-The application will open in your browser.
+The application will open in your default browser.
+
+---
+
+## 🔄 Application Workflow
+
+1. Upload your resume for AI-powered analysis.
+2. Select an interview category.
+3. Answer dynamically generated interview questions.
+4. Practice communication through voice interviews.
+5. Solve Python and SQL coding challenges.
+6. Explore webcam-based facial emotion analysis.
+7. Review interview performance and AI recommendations.
+8. Generate and download your interview report.
+
+---
 
 ## 📁 Project Structure
 
 ```text
-ai-interview-simulator/
+ai-interview-coach/
 │
 ├── .streamlit/
 │   ├── .gitignore
 │   └── .python-version
+│
+├── screenshots/
+│   ├── home-dashboard.png
+│   ├── home-dashboard-details.png
+│   ├── platform-features.png
+│   ├── ai-interview.png
+│   ├── resume-analyzer.png
+│   ├── voice-interview.png
+│   ├── webcam-analysis.png
+│   ├── coding-round.png
+│   ├── reports-overview.png
+│   ├── reports-charts.png
+│   ├── reports-readiness-activity.png
+│   └── ai-recommendations.png
 │
 ├── app.py
 ├── camtest.py
@@ -178,40 +226,47 @@ ai-interview-simulator/
 ├── README.md
 ├── LICENSE
 ├── runtime.txt
-│
 └── .gitignore
 ```
 
-The `.venv/`, API secrets, generated caches, and temporary files are excluded from version control.
+Virtual environments, API secrets, generated caches, and temporary files are excluded from version control.
 
-## 🔄 Application Workflow
+---
 
-1. Upload your resume for AI-powered analysis.
-2. Select an interview category.
-3. Answer dynamically generated interview questions.
-4. Practice speaking through voice interviews.
-5. Solve Python and SQL coding challenges.
-6. Use webcam-based emotion analysis.
-7. Review your performance and download your interview report.
+## 🌐 Deployment
+
+The application is deployed using **Render**.
+
+**Live Application:** https://ai-interview-coach-l03q.onrender.com/
+
+Deployment requires appropriate environment configuration, API credentials, and browser permissions for supported features.
+
+---
 
 ## 🔮 Future Improvements
 
-- User authentication
-- Cloud database integration
-- AI avatar interviewer
-- Multi-language interview support
-- Company-specific interview questions
-- Live coding environment
-- Resume templates
-- Leaderboards and achievements
+- User authentication and personalized profiles.
+- Cloud database integration.
+- AI avatar interviewer.
+- Multi-language interview support.
+- Company-specific interview preparation.
+- Integrated live coding environment.
+- Resume templates and optimization.
+- Leaderboards and achievements.
+
+---
 
 ## 👨‍💻 Author
 
 **Pawan Dasari**
 
-- GitHub: [pawandasari126-debug](https://github.com/pawandasari126-debug)
-- Project Repository: [AI Interview Coach PRO](https://github.com/pawandasari126-debug/ai-interview-coach)
+Information Technology Student | Aspiring AI/ML Engineer
+
+- **GitHub:** [pawandasari126-debug](https://github.com/pawandasari126-debug)
+- **Project:** [AI Interview Coach PRO](https://github.com/pawandasari126-debug/ai-interview-coach)
+- **Live Demo:** [Try the Application](https://ai-interview-coach-l03q.onrender.com/)
 
 ---
 
-*Built as a practical AI-powered project to make interview preparation more interactive, accessible, and effective.*
+*Built with Python and AI to make interview preparation more interactive, accessible, and effective.*
+
