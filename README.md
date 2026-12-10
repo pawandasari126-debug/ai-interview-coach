@@ -48,6 +48,44 @@ An AI-powered interview preparation platform built with **Python, Streamlit, and
 - AI-generated recommendations
 - PDF interview report generation
 
+## 📸 Application Screenshots
+
+### 🏠 Home Dashboard
+![Home Dashboard](screenshots/home-dashboard.png)
+
+![Home Dashboard Details](screenshots/home-dashboard-details.png)
+
+### ✨ Platform Features
+![Platform Features](screenshots/platform-features.png)
+
+### 🎯 AI Interview Simulator
+![AI Interview](screenshots/ai-interview.png)
+
+### 📄 Resume Analyzer
+![Resume Analyzer](screenshots/resume-analyzer.png)
+
+### 🎙️ Voice Interview
+![Voice Interview](screenshots/voice-interview.png)
+
+### 📷 Webcam Analysis
+![Webcam Analysis](screenshots/webcam-analysis.png)
+
+### 💻 Coding Round
+![Coding Round](screenshots/coding-round.png)
+
+### 📊 Reports Dashboard
+![Reports Overview](screenshots/reports-overview.png)
+
+![Reports Charts](screenshots/reports-charts.png)
+
+![Reports Readiness and Activity](screenshots/reports-readiness-activity.png)
+
+![AI Recommendations](screenshots/ai-recommendations.png)
+
+---
+
+
+
 ## 🛠️ Tech Stack
 
 | Category | Technologies |
@@ -77,7 +115,7 @@ git clone https://github.com/pawandasari126-debug/ai-interview-coach.git
 ### 2. Navigate to the project directory
 
 ```bash
-cd ai-interview-simulator
+cd ai-interview-coach
 ```
 
 ### 3. Create a virtual environment
